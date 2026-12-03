@@ -13,31 +13,27 @@ Priya assembles and signs the committee memo using Ledger (facility records), At
 
 ## 3. A rough system sketch
 
-Initial hypothesis, subject to discovery and permitted access. The system drafts and flags; people retain decisions and sign-offs.
+Initial hypothesis, subject to discovery and permitted access. Blue blocks are system actions; orange blocks are human actions. The pilot prepares the committee pack, not the credit decision.
 
 ```mermaid
-flowchart TD
-    A["Credit request"] --> B["Read permitted data and documents from five systems"]
-    B --> C["Check document requirements, entity match, screening status and related-party disclosure"]
-    C --> D{"Gaps or uncertainty?"}
-    D -->|Yes| E["Priya resolves gaps; Elena handles compliance or screening exceptions"]
-    E --> B
-    D -->|No| F["Draft memo with source references and findings"]
-    F --> G["Priya reviews draft"]
-    G --> H["Elena reviews compliance and clears or escalates Screen"]
-    H --> I{"Ready for committee?"}
-    I -->|No| E
-    I -->|Yes| J["Priya signs and submits to committee"]
-    J --> K{"Committee approves?"}
-    K -->|No| L["Stop or return for review"]
-    K -->|Yes| M["Ruth records committee minute"]
-    M --> N["Sam books facility in Ledger after minute exists"]
+flowchart LR
+    A["Read permitted records<br/>Ledger, Atlas, Vault,<br/>Screen, Memo"] --> B["Check four return reasons<br/>and draft memo with sources"]
+    B --> C["Priya reviews draft;<br/>Elena reviews compliance<br/>and clears or escalates Screen"]
+    C --> D{"Ready for<br/>committee?"}
+    D -->|No| E["Priya resolves gaps;<br/>Elena handles exceptions"]
+    E --> A
+    D -->|Yes| F["Priya signs and<br/>submits committee pack"]
+    F --> G["Credit committee<br/>decides"]
 
     classDef system fill:#e8edff,stroke:#4263eb,color:#111827
     classDef human fill:#fff0dd,stroke:#d97706,color:#111827
-    class B,C,D,F system
-    class E,G,H,I,J,K,L,M,N human
+    classDef decision fill:#eee8ff,stroke:#7950d2,color:#111827
+    class A,B system
+    class C,E,F,G human
+    class D decision
 ```
+
+The four checks cover missing source documents, wrong legal entity in Vault, unresolved Screen status and undisclosed related-party use of proceeds. The system flags issues only; it never clears Screen, approves credit or books a facility. After committee approval, Ruth records the minute and Sam books the facility in Ledger only after that minute exists.
 
 ## 4. How we will know it works
 
