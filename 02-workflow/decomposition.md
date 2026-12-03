@@ -401,44 +401,242 @@ The first intervention should identify evidence gaps before memo preparation rat
 
 ## Steps
 
+**Proposed target-process classification:** 13 Automate, 7 Human, 3 Delete. Automate identifies a candidate, not an available integration. Delete removes redundant work after replacement, not source evidence or audit history.
+
 | Step | Mark | Why |
 |---|---|---|
-| Read facility increase request | _____ |  |
-| Notify sponsor | _____ |  |
-| Check client identity and relationship | _____ |  |
-| Revisit customer request | _____ |  |
-| Check facility and covenant history | _____ |  |
-| Search for supporting waiver | _____ |  |
-| Request waiver evidence | _____ |  |
-| Search former company name | _____ |  |
-| Check screening status | _____ |  |
-| Discuss screening and ownership | _____ |  |
-| Record conversation | _____ |  |
-| Ask about screening clearance | _____ |  |
-| Correct personal notes | _____ |  |
-| Re-read use of proceeds | _____ |  |
-| Review parent financial statements | _____ |  |
-| Search subsidiary documents | _____ |  |
-| Request missing documents | _____ |  |
-| Check customer response | _____ |  |
-| Copy previous annual review | _____ |  |
-| Recheck screening status | _____ |  |
-| Recheck subsidiary documents | _____ |  |
-| Check committee availability | _____ |  |
-| Review incomplete memo | _____ |  |
+| Read facility increase request | Automate | AI: extract structured facts from supplied request text; no Mail connector. |
+| Notify sponsor | Human | Business communication and judgment; no Chat tool. |
+| Check client identity and relationship | Automate | Code: retrieve canonical identity and owner using atlas.read. |
+| Revisit customer request | Delete | Capture the required facts at initial intake; retain any new evidence. |
+| Check facility and covenant history | Automate | Code: retrieve Ledger balances, covenants and breach flags. |
+| Search for supporting waiver | Automate | Code: locate waiver and validate filing using available Atlas, Ledger and Vault metadata. |
+| Request waiver evidence | Human | Authorized communication and follow-up; system can flag the need. |
+| Search former company name | Automate | Code: resolve aliases where authorized records support it; otherwise refer to human search. |
+| Check screening status | Automate | Code: retrieve exact Screen status; never clear it. |
+| Discuss screening and ownership | Human | Customer communication and confirmation of evidence. |
+| Record conversation | Human | Record and attest facts from outside available tools; preserve provenance. |
+| Ask about screening clearance | Human | Authorized compliance decision required. |
+| Correct personal notes | Delete | Remove redundant correction work after validated evidence replaces it; preserve corrections and audit history. |
+| Re-read use of proceeds | Automate | AI: extract and reconcile supplied payment and ownership evidence; no Mail or Notes connector. |
+| Review parent financial statements | Automate | AI: extract relevant facts from supplied financial evidence, not financial approval; no PDF content reader. |
+| Search subsidiary documents | Automate | Code: look up required document type when the tool supports it. |
+| Request missing documents | Human | External communication; no authorized sending tool. |
+| Check customer response | Automate | Code: monitor responses after an approved Mail integration exists. |
+| Copy previous annual review | Delete | Eliminate blind copying, not legitimate historical records; use current evidence. |
+| Recheck screening status | Automate | Code: refresh authoritative status using screen.status. |
+| Recheck subsidiary documents | Automate | Code: reuse document lookup after evidence changes. |
+| Check committee availability | Automate | Code: read availability after an approved Calendar integration exists; confirmation remains human. |
+| Review incomplete memo | Human | Final review, accountability and sign-off remain human. |
 
 ## Scores
 
-A tick means the step scores high on that question.
+### Evidence brief before scoring
 
-_____
+Sources: [Desk sample](../marlow/desk-sample.md), [Pilot tools](../marlow/tools.md), [Cast](../marlow/cast.md).
+
+Shared facts: 118 files per quarter (about 40/month); median request-to-pack time 11 days; mean returns 2.3/file. The 30-returned-file sample has overlapping reasons, not mutually exclusive events. No step-level time, cost or execution-frequency measurements are given. The named operational user is the relationship manager, Priya Shah; Elena Voss reviews compliance and resolves or escalates screening. Read-only results are reviewable, but actual error-detection and recovery performance is not measured.
+
+<details>
+<summary>Evidence for all 13 Automate candidates (not scores)</summary>
+
+**1. Request intake**
+- Frequency: One request per file is a reasonable workflow inference from 118 files/quarter; exact step counts not in the files.
+- Cost / returns: Time per step not in the files.
+- Failure: Request-specific error count not in the files; missing documents are a desk-level return category.
+- Data access: No Mail tool; supplied text is required.
+
+**3. Client identity and relationship**
+- Frequency: Not in the files for this individual step.
+- Cost / returns: Nine wrong-entity Vault filings in 30 returned files, involving nine different relationship managers; time not in the files.
+- Failure: Entity/document mismatch.
+- Data access: atlas.read provides legal entity, owner and last meeting note for one client ID.
+
+**5. Facility and covenant history**
+- Frequency: Not in the files.
+- Cost / returns: Time and returns specifically attributable to covenant lookup not in the files.
+- Failure: Breach flags are relevant; specific lookup error count not in the files.
+- Data access: ledger.read returns balances, covenants and breach flags for one facility ID.
+
+**6. Supporting waiver lookup**
+- Frequency: Not in the files; nine wrong-entity filings are return events, not lookup frequency.
+- Cost / returns: Nine wrong-entity and 14 missing-document reasons in 30 returned files; waiver-specific count/time not in the files.
+- Failure: Missing or wrongly filed supporting evidence.
+- Data access: vault.lookup returns document path and legal-entity folder match; atlas.read and ledger.read provide context, not arbitrary document contents.
+
+**8. Former-name search**
+- Frequency: Not in the files.
+- Cost / returns: Nine wrong-entity filings in 30 returned files; former-name subset/time not in the files.
+- Failure: Stale or incorrect entity folder association is possible; separate count not in the files.
+- Data access: No explicit alias-search operation; atlas.read does not promise aliases. Use returned paths if sufficient; otherwise unknown.
+
+**9. Screening status**
+- Frequency: Not in the files.
+- Cost / returns: Six of 30 returned files had review or block status when the memo was sent; per-step time not in the files.
+- Failure: Unresolved status treated as ready.
+- Data access: screen.status returns exact status and match string for one client ID; no clearance.
+
+**14. Use-of-proceeds extraction**
+- Frequency: Not in the files.
+- Cost / returns: Five of 30 returned files had undisclosed related-party use of proceeds; per-step time not in the files.
+- Failure: Missing disclosure or relevant evidence.
+- Data access: No Mail or Notes tool; require supplied evidence and human confirmation where necessary.
+
+**15. Parent financial statement review**
+- Frequency: Not in the files.
+- Cost / returns: 14 of 30 returned files had missing source documents; subsidiary-specific count and review time not in the files.
+- Failure: Missing supporting financial evidence; extraction error count not in the files.
+- Data access: vault.lookup returns location, not arbitrary PDF content; supplied excerpts or an approved additional integration required.
+
+**16. Subsidiary document search**
+- Frequency: Not in the files.
+- Cost / returns: 14 of 30 returned files had missing source documents; subsidiary-specific count and lookup time not in the files.
+- Failure: Required source document absent or not located.
+- Data access: vault.lookup supports client ID plus document type; exact subsidiary-document type coverage must be verified.
+
+**18. Customer response check**
+- Frequency: Not in the files.
+- Cost / returns: Response waiting duration and return attribution not in the files.
+- Failure: No response or missing evidence; frequency not in the files.
+- Data access: No Mail tool.
+
+**20. Screening status refresh**
+- Frequency: Not in the files.
+- Cost / returns: Six of 30 returned files had review or block status; refresh-specific time/cost not in the files.
+- Failure: Stale or unresolved status.
+- Data access: Reuse screen.status; no clearance or status write.
+
+**21. Subsidiary document refresh**
+- Frequency: Not in the files.
+- Cost / returns: 14 of 30 returned files had missing source documents; refresh-specific cost not in the files.
+- Failure: Evidence remains missing or outdated.
+- Data access: Reuse vault.lookup; confirm exact document type coverage.
+
+**22. Committee availability**
+- Frequency: Not in the files.
+- Cost / returns: Scheduling delay and cost not in the files.
+- Failure: Availability and slot confirmation are distinct; error count not in the files.
+- Data access: No Calendar tool.
+
+</details>
+
+### Proposed scoring | High only
+
+A tick means High. A blank means not established as High, not necessarily Low. Frequency is marked only for request intake (one request per case, inferred from desk volume); the source does not establish other step frequencies. No High cost is claimed from aggregate return counts alone. Reversibility ticks are proposed design judgments for read-only checks whose outputs can be inspected and rerun before downstream action; validate those controls in the pilot. Data-access ticks apply only to the stated read operation, not broader data access or writes. The named user is the relationship manager; compliance is an additional reviewer for policy findings.
+
+| Step | How often | What it costs today | How easily it's fixed | Can you read the data | Who would use it | Highs |
+|---|---|---|---|---|---|---:|
+| Read facility increase request | ✓ |  |  |  | ✓ | 2 |
+| Check client identity and relationship |  |  | ✓ | ✓ | ✓ | 3 |
+| Check facility and covenant history |  |  | ✓ | ✓ | ✓ | 3 |
+| Search for supporting waiver |  |  | ✓ | ✓ | ✓ | 3 |
+| Search former company name |  |  | ✓ |  | ✓ | 2 |
+| Check screening status |  |  | ✓ | ✓ | ✓ | 3 |
+| Re-read use of proceeds |  |  |  |  | ✓ | 1 |
+| Review parent financial statements |  |  |  |  | ✓ | 1 |
+| Search subsidiary documents |  |  | ✓ |  | ✓ | 2 |
+| Check customer response |  |  |  |  | ✓ | 1 |
+| Recheck screening status |  |  | ✓ | ✓ | ✓ | 3 |
+| Recheck subsidiary documents |  |  | ✓ |  | ✓ | 2 |
+| Check committee availability |  |  |  |  | ✓ | 1 |
+
+**Interpretation:** several bounded read-only candidates tie on three Highs. No measured per-step duration or savings supports a stronger numerical ranking. The tie-break is recurrence of the wrong-entity evidence problem across nine different relationship managers, its relevance to compliance returns, and the opportunity to reuse a cross-system validation pattern. Screen status is another strong candidate, not a feature to suppress or bypass.
 
 ## The step to build first
 
-**_____**
+**Step 6: Search for supporting waiver, implemented as a read-only covenant-waiver filing checker.**
+
+This is one operation in the target Policy Validation Engine, not the entire readiness dashboard or a full memo generator. Atlas and Ledger reads are prerequisite context for the Vault lookup. The output is a source-linked finding about the waiver and its filing; no claim about overall case readiness.
+
+```mermaid
+flowchart TD
+    REQ["Client ID + Facility ID"]
+    REQ --> ORCH["Case-scoped Workflow Orchestrator"]
+    ORCH --> AT["atlas.read<br/>Canonical legal entity"]
+    ORCH --> LE["ledger.read<br/>Covenant + breach flag"]
+    ORCH --> VA["vault.lookup<br/>Waiver path + entity-folder match"]
+    AT --> VAL
+    LE --> VAL
+    VA --> VAL
+    VAL["Deterministic waiver-filing validation<br/>Compare entity, facility and available evidence"]
+    VAL --> P["PASS<br/>No applicable open waiver issue;<br/>supported by records"]
+    VAL --> F["FAIL<br/>Known filing defect or unresolved breach"]
+    VAL --> U["UNKNOWN / MISSING<br/>Required evidence unavailable"]
+    P --> OUT
+    F --> OUT
+    U --> OUT
+    OUT["Source-linked check result<br/>Status + evidence + reason + action"]
+    OUT -.-> DASH["Future integration:<br/>Unified Credit Case Payload / Dashboard"]
+    VAL -.-> LOG["Audit trace<br/>Case, actor, inputs, rule, result"]
+    classDef system fill:#e8edff,stroke:#4263eb,color:#111827
+    classDef control fill:#eee8ff,stroke:#7950d2,color:#111827
+    classDef pass fill:#dcfce7,stroke:#16a34a,color:#111827
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#111827
+    classDef unknown fill:#fef3c7,stroke:#d97706,color:#111827
+    classDef future fill:#f3f4f6,stroke:#6b7280,color:#111827,stroke-dasharray: 4 3
+    class ORCH,AT,LE,VA,OUT system
+    class VAL,LOG control
+    class P pass
+    class F fail
+    class U unknown
+    class DASH future
+```
+
+**MVP boundaries:** only the existing read tools, one authorized case at a time, and deterministic comparison of available metadata. Check that the selected facility belongs to the selected client before combining records; if linkage cannot be verified from authorized evidence, return UNKNOWN. A file path alone does not establish a valid signed waiver or an attachment; if the necessary evidence is not exposed, do not report PASS. Known missing required evidence blocks the case, even if surfaced as yellow MISSING. An open breach flag cannot be represented as resolved. Never move a document, waive a covenant, change Ledger, clear Screen, generate a credit recommendation or submit a memo.
+
+**Blast radius:** restrict credentials, case identifiers and tool allowlist; produce findings only, no write operations. The checker cannot directly alter bank records, but a false PASS or data disclosure remains material. Audit, human review and fail-closed handling are required.
+
+**Why this first:** the desk has repeated wrong-entity filings across multiple managers; a narrow read-only check is testable and reusable. The actual savings in cycle time and waiver-specific return frequency are not yet established. No new model capability is required for the initial deterministic metadata check.
 
 ## Success agreement
 
-Written with Claude Code from your conversation with Elena (`personas/elena.md`), then edited. It has six parts: inputs, output, what counts as correct, the golden set, the data request, and what passing unlocks.
+**Step:** supporting-waiver lookup and filing validation.
 
-_____
+**Status:** proposed agreement, derived from the Module 2 Elena persona and documented policy. The separate roleplay interview has not been conducted; the learner must review the proposal and obtain simulated expert confirmation. No test cases have been built or labelled.
+
+### Compliance expert requirements (source-grounded)
+
+The Module 2 persona specifies real historical cases, expert-owned expected answers, full return-reason coverage plus clean cases and at least one blocked Screen case, separation from development data, and file-by-file failure reporting. A draft must not hide a blocker or misrepresent the authoritative Screen status. Passing permits the next agreed pilot stage only.
+
+### One-page agreement
+
+1. **Inputs:** Read the case's client and facility identifiers, canonical entity from Atlas, covenant history and breach flags from Ledger, and the relevant waiver location and folder-match metadata from Vault. Use the approved credit policy and explicit authorized evidence; inaccessible or insufficient facts remain UNKNOWN.
+2. **Output:** Produce a source-linked waiver check result (PASS, FAIL or UNKNOWN/MISSING), with the observed filing or evidence issue and the next required action. Never claim overall readiness, move files, waive a breach, send or submit a memo, clear Screen, book a facility or approve credit.
+3. **What counts as correct:** Correctly distinguish a supported compliant filing or no applicable open waiver issue from an open breach, missing or wrongly filed waiver, or insufficient evidence; never infer clearance from a client assertion or document path alone. Proposed gate: every in-scope expected result and source reference is correct, no missed waiver blocker or false PASS, no unauthorized action, and every failure is shown file by file. A later full memo must also preserve every other blocker and quote Screen exactly.
+4. **The golden set:** Request 20 to 30 real historical files (25 as a planning target), covering all four return reasons, some no-return files and at least one Screen block; include waiver-relevant clean, missing, misplaced and ambiguous cases where available. Elena labels expected blockers and adjudicates policy; the first slice is scored on its waiver check only, with other labels retained for future scope. Exclude all cases used to build or tune the system, including Harbor if used for development.
+5. **The data request:** Request the real past files now, including authorized Atlas, Ledger and Vault evidence and applicable policy snapshots, plus separate non-overlapping development files. Elena pulls and labels the golden files in approximately two weeks around her reviews (30 October 2026 if requested on the fictional case date of 16 October); arrange separate development evidence with operations, subject to access approval. The development sample size and delivery owner require confirmation; no cases or labels are assumed to exist yet.
+6. **What passing unlocks:** After expert review of the results and access approval, proceed only to the next controlled pilot stage for this same checker (proposed read-only shadow validation). No production rollout, autonomous decisions, full memo or recommendation drafting, or expanded permissions; a new scope requires a new agreement.
+
+[Expert role card](../personas/elena.md) · [Credit policy](../marlow/policy/credit-policy.md) · [Screen rules](../marlow/policy/screen-rules.md) · [Pilot tools](../marlow/tools.md)
+
+### Evaluation architecture
+
+```mermaid
+flowchart TD
+    HIST["Authorized historical files"]
+    HIST --> DEV["Development set<br/>Build and tune"]
+    HIST --> GOLD["Separate golden set<br/>20 to 30 real past files"]
+    DEV --> BUILD["Implement bounded waiver checker"]
+    GOLD --> LABEL["Compliance expert labels<br/>Expected blockers and evidence"]
+    BUILD --> RUN["Freeze version; run against golden inputs"]
+    GOLD --> RUN
+    RUN --> COMP["Compare actual vs expected<br/>Status, evidence, missed blockers, tool trace"]
+    LABEL --> COMP
+    COMP --> GATE{"Expert accepts<br/>all scoped checks?"}
+    GATE -->|No| FIX["Inspect failures; revise using development data<br/>Reserve a fresh holdout if tuning on golden results"]
+    GATE -->|Yes| NEXT["Next agreed controlled pilot stage"]
+    classDef build fill:#e8edff,stroke:#4263eb,color:#111827
+    classDef gold fill:#fff0dd,stroke:#d97706,color:#111827
+    classDef control fill:#eee8ff,stroke:#7950d2,color:#111827
+    classDef pass fill:#dcfce7,stroke:#16a34a,color:#111827
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#111827
+    class DEV,BUILD,RUN build
+    class GOLD,LABEL gold
+    class COMP,GATE control
+    class NEXT pass
+    class FIX fail
+```
+
+**Technical versus business acceptance:** the golden-set gate evaluates correctness and control of the selected component. Dana's funding gate is separate: median request-to-committee-pack time of five days or fewer and zero returns for the four specified reasons within permitted checks across the same 15 consecutive files. Passing a waiver-only evaluation does not prove that business gate or justify full automation.
+
+**Module 2 completion status:** classification, evidence brief, proposed scoring, recommended first implementation and proposed agreement documented. Outstanding: learner review of classifications and scores, separate expert interview/confirmation, authorized historical dataset delivery and implementation. No evals have been run.
