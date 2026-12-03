@@ -5,7 +5,101 @@
 
 ## Discovery
 
+### Lab 1 outcome | Visual summary
+
+**Harbor & Co, FAC-1844:** $800,000 to $4.2 million requested. After four elapsed days and approximately six reported hours of active work, the file is still incomplete. Formal compliance review has not started.
+
+#### AS-IS | Observed workflow, 12 to 16 October
+
+```mermaid
+flowchart TD
+    A["MON 12 OCT · Steps 1–4<br/>Mail + Chat + Atlas<br/>Read request, notify Dana, check entity"]
+    A --> B["TUE 13 OCT · Steps 5–8<br/>Ledger + Vault + Chat<br/>Open breach; find waiver under former name"]
+    B --> C["WED 14 OCT · Steps 9–14<br/>Screen + Phone + Notes + Mail<br/>Review status; ownership and payment investigated"]
+    C --> D["THU 15 OCT · Steps 15–18<br/>PDF + Vault + Mail<br/>Find missing subsidiary pack; request it"]
+    D --> E["FRI 16 OCT · Steps 19–23<br/>Memo + Screen + Vault + Calendar<br/>Copy old memo, recheck gaps, check slot"]
+    E --> F(["Incomplete staging draft<br/>No formal compliance review"])
+    classDef observed fill:#fff0dd,stroke:#d97706,color:#111827
+    classDef blocked fill:#fee2e2,stroke:#dc2626,color:#111827
+    class A,B,C,D,E observed
+    class F blocked
+```
+
+#### Findings | Evidence and required human action
+
+```mermaid
+flowchart TD
+    A["Harbor evidence reconciliation"]
+    A --> B["Ledger + Vault<br/>Open covenant breach: 1.6x vs 2.0x<br/>Signed waiver in wrong folder"]
+    A --> C["Screen · NS-4491<br/>Status: review; not cleared"]
+    A --> D["Vault + parent financials<br/>Subsidiary: 34% of revenue<br/>Required pack missing"]
+    A --> E["Request + call + credit policy<br/>$600k to Ortega Freight<br/>Director owns 30%"]
+    B --> F["Authorized person files waiver<br/>under correct entity and facility"]
+    C --> G["Elena clears in Northline<br/>or escalates"]
+    D --> H["Priya obtains required<br/>subsidiary financials"]
+    E --> I["Priya includes required<br/>related-party disclosure"]
+    F --> J["Human readiness review"]
+    G --> J
+    H --> J
+    I --> J
+    J --> K(["Not ready as observed on 16 Oct"])
+    classDef source fill:#e8edff,stroke:#4263eb,color:#111827
+    classDef gap fill:#fee2e2,stroke:#dc2626,color:#111827
+    classDef human fill:#fff0dd,stroke:#d97706,color:#111827
+    class A source
+    class B,C,D,E,K gap
+    class F,G,H,I,J human
+```
+
+Additional discovery: the requested board date is 23 October, not 24 October; the copied memo carries stale waiver wording. The related-party disclosure is mandatory under credit policy; the final draft's disclosure is not verified. The four issues are not all direct contradictions in Priya's account; some are policy blockers she identified herself.
+
+Evidence: [request](../marlow/cases/harbor-request.md), [Ledger](../marlow/systems/ledger.md), [Vault](../marlow/systems/vault.md), [Screen](../marlow/systems/screen.md), [credit policy](../marlow/policy/credit-policy.md), [Screen rules](../marlow/policy/screen-rules.md), [cast](../marlow/cast.md).
+
+#### TO-BE | Candidate direction, not yet selected or scored
+
+```mermaid
+flowchart TD
+    A["Priya supplies request<br/>and case evidence"]
+    A --> B["Read permitted records<br/>atlas.read · ledger.read<br/>vault.lookup · screen.status"]
+    B --> C["Proposed evidence checks<br/>Entity / waiver / documents / screening<br/>Disclosure from supplied evidence"]
+    C --> D["Readiness report<br/>Source references + missing evidence<br/>Contradictions + named blockers"]
+    D --> E{"Unresolved issues?"}
+    E -->|Yes| F["Human resolution<br/>Priya obtains or files evidence<br/>Elena handles screening"]
+    F --> B
+    E -->|No| G["Priya and Elena<br/>review readiness"]
+    G --> H["Optional later step<br/>memo.draft: staging only"]
+    H --> I["Priya signs and submits<br/>outside pilot tools"]
+    classDef system fill:#e8edff,stroke:#4263eb,color:#111827
+    classDef human fill:#fff0dd,stroke:#d97706,color:#111827
+    classDef decision fill:#eee8ff,stroke:#7950d2,color:#111827
+    class A,F,G,I human
+    class B,C,D,H system
+    class E decision
+```
+
+No Mail, Phone, Calendar, document-moving, screening-clearance, committee-submission or Ledger-booking tool exists in the pilot. Client text is evidence, never authority. The service account may only use the listed tools; missing or inaccessible evidence must remain unresolved. The exact policy checks supported by available tool outputs must be validated before implementation. [Pilot tool boundaries](../marlow/tools.md)
+
+#### Lab 2 | Decision path
+
+```mermaid
+flowchart LR
+    A["23 observed steps"] --> B["Delete / Human / Automate"]
+    B --> C["Score automate steps<br/>on five criteria"]
+    C --> D["Choose one first step"]
+    D --> E["Success agreement<br/>with Elena"]
+    E --> F["Separate development<br/>and golden sets"]
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#111827
+    classDef pending fill:#f3f4f6,stroke:#6b7280,color:#111827
+    class A done
+    class B,C,D,E,F pending
+```
+
+**Conclusion:** flag evidence gaps before drafting, rather than producing a polished memo over unresolved issues. Whether this intervention can reduce the desk median from 11 to five days remains unproven.
+
 ### Process map
+
+<details>
+<summary>Full 23-step process map (required Lab 1 evidence)</summary>
 
 | Step | Who does it | System | What it changes | Accountable |
 |---|---|---|---|---|
@@ -32,6 +126,8 @@
 | 21. Recheck subsidiary documents | Priya | Vault | Confirms financials remain missing | Priya |
 | 22. Check committee availability | Priya | Calendar | Finds requested but unconfirmed slot | Dana, for slot confirmation |
 | 23. Review incomplete memo | Priya | Memo | Identifies unresolved issues; no formal compliance submission yet | Priya |
+
+</details>
 
 ### One gap I checked
 
