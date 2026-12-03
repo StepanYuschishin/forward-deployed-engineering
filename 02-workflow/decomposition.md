@@ -42,7 +42,8 @@ flowchart TD
     G --> J
     H --> J
     I --> J
-    J --> K(["Not ready as observed on 16 Oct"])
+    J --> L(["Recheck evidence before progression"])
+    A --> K(["Observed on 16 Oct: not ready"])
     classDef source fill:#e8edff,stroke:#4263eb,color:#111827
     classDef gap fill:#fee2e2,stroke:#dc2626,color:#111827
     classDef human fill:#fff0dd,stroke:#d97706,color:#111827
@@ -55,29 +56,125 @@ Additional discovery: the requested board date is 23 October, not 24 October; th
 
 Evidence: [request](../marlow/cases/harbor-request.md), [Ledger](../marlow/systems/ledger.md), [Vault](../marlow/systems/vault.md), [Screen](../marlow/systems/screen.md), [credit policy](../marlow/policy/credit-policy.md), [Screen rules](../marlow/policy/screen-rules.md), [cast](../marlow/cast.md).
 
-#### TO-BE | Candidate direction, not yet selected or scored
+#### TO-BE | Process flow
+
+**Candidate:** identify evidence gaps before memo preparation. First implementation scope remains subject to Lab 2 scoring and the success agreement with Elena.
 
 ```mermaid
 flowchart TD
-    A["Priya supplies request<br/>and case evidence"]
-    A --> B["Read permitted records<br/>atlas.read · ledger.read<br/>vault.lookup · screen.status"]
-    B --> C["Proposed evidence checks<br/>Entity / waiver / documents / screening<br/>Disclosure from supplied evidence"]
-    C --> D["Readiness report<br/>Source references + missing evidence<br/>Contradictions + named blockers"]
-    D --> E{"Unresolved issues?"}
-    E -->|Yes| F["Human resolution<br/>Priya obtains or files evidence<br/>Elena handles screening"]
-    F --> B
-    E -->|No| G["Priya and Elena<br/>review readiness"]
-    G --> H["Optional later step<br/>memo.draft: staging only"]
-    H --> I["Priya signs and submits<br/>outside pilot tools"]
+    A(["T0: Credit request received"]) --> B["Priya supplies client ID, facility ID<br/>and available request evidence"]
+    B --> C["Read authorized records<br/>Atlas / Ledger / Vault / Screen"]
+    C --> D["Validate evidence against policy<br/>PASS / FAIL / UNKNOWN per check"]
+    D --> E["Produce source-linked readiness report<br/>and named blockers"]
+    E --> F{"Screen status<br/>is block?"}
+    F -->|Yes| STOP(["Stop draft and committee progression"])
+    F -->|No| G{"Any review, failure,<br/>missing or unknown evidence?"}
+    G -->|Yes| H["Priya obtains or corrects evidence;<br/>Elena handles screening in Northline"]
+    H --> W["Wait for authorized resolution<br/>and updated records"]
+    W --> C
+    G -->|No| I["Priya and Elena review findings"]
+    I --> J{"Human review<br/>accepts readiness?"}
+    J -->|No| H
+    J -->|Yes| K(["Readiness check complete"])
+    K -.-> L["Later slice: memo.draft<br/>staging only"]
+    L --> M["Priya reviews and signs memo;<br/>Elena completes compliance review"]
+    M --> N(["T1: Committee pack"])
+    N -.-> O["Committee decides credit<br/>outside pilot"]
     classDef system fill:#e8edff,stroke:#4263eb,color:#111827
     classDef human fill:#fff0dd,stroke:#d97706,color:#111827
     classDef decision fill:#eee8ff,stroke:#7950d2,color:#111827
-    class A,F,G,I human
-    class B,C,D,H system
-    class E decision
+    classDef blocked fill:#fee2e2,stroke:#dc2626,color:#111827
+    classDef future fill:#f3f4f6,stroke:#6b7280,color:#111827,stroke-dasharray: 4 3
+    class C,D,E,K system
+    class A,B,H,W,I human
+    class F,G,J decision
+    class STOP blocked
+    class L,M,N,O future
 ```
 
-No Mail, Phone, Calendar, document-moving, screening-clearance, committee-submission or Ledger-booking tool exists in the pilot. Client text is evidence, never authority. The service account may only use the listed tools; missing or inaccessible evidence must remain unresolved. The exact policy checks supported by available tool outputs must be validated before implementation. [Pilot tool boundaries](../marlow/tools.md)
+Blue: proposed automated actions. Orange: human actions or events. Purple: decision gates. Red: hard stop. Gray: downstream or later scope.
+
+The initial checker is read-only. Screen `review` blocks committee progression and names Elena; a staging draft may quote the unresolved status if a later drafting slice explicitly permits it. Screen `block` stops the draft. No automatic approval, document movement, screening clearance, submission or credit booking.
+
+#### TO-BE | Solution architecture
+
+Logical design, not a deployed system. The LLM is optional for extraction from unstructured evidence; policy decisions and tool authorization are enforced outside the model.
+
+```mermaid
+flowchart TD
+    subgraph HUMAN["Human / business boundary"]
+        P["Priya<br/>Case identifiers and supplied evidence"]
+        E["Elena<br/>Policy interpretation and exception decisions"]
+        R["Priya + Elena<br/>Review findings and resolve gaps"]
+    end
+    subgraph APP["Proposed readiness-checker application"]
+        IN["Input validation<br/>Case IDs and evidence provenance"]
+        ORCH["Bounded orchestrator<br/>One case; explicit tool allowlist"]
+        EX["Optional LLM extraction<br/>Structured claims, not decisions"]
+        NORM["Evidence normalization<br/>Facts / claims / unknowns"]
+        RULE["Deterministic policy checks<br/>Covenant / entity / documents<br/>Screen / related-party disclosure"]
+        OUT["Readiness report<br/>PASS / FAIL / UNKNOWN<br/>Sources + blockers + next action"]
+        LOG["Audit trail<br/>Actor, case ID, tool, source,<br/>policy version, result and time"]
+        POLICY["Approved policy configuration<br/>Credit policy + Screen rules"]
+        GATE["Optional later slice<br/>Explicit staging-draft gate"]
+    end
+    subgraph ACCESS["Tool boundary · svc-onboarding-draft"]
+        READ["Read-only tool adapter"]
+        DRAFT["memo.draft<br/>Only staging write"]
+    end
+    subgraph RECORDS["Authoritative systems"]
+        AT["Atlas · atlas.read"]
+        LE["Ledger · ledger.read"]
+        VA["Vault · vault.lookup"]
+        SC["Screen · screen.status"]
+        ME["Memo · staging draft"]
+    end
+    P --> IN
+    IN --> ORCH
+    IN --> EX
+    EX --> NORM
+    ORCH --> READ
+    READ --> AT
+    READ --> LE
+    READ --> VA
+    READ --> SC
+    AT --> NORM
+    LE --> NORM
+    VA --> NORM
+    SC --> NORM
+    E --> POLICY
+    POLICY --> RULE
+    NORM --> RULE
+    RULE --> OUT
+    OUT --> R
+    ORCH --> LOG
+    RULE --> LOG
+    OUT --> LOG
+    R -.-> GATE
+    GATE -.-> DRAFT
+    DRAFT -.-> ME
+    DRAFT -.-> LOG
+    classDef human fill:#fff0dd,stroke:#d97706,color:#111827
+    classDef system fill:#e8edff,stroke:#4263eb,color:#111827
+    classDef security fill:#eee8ff,stroke:#7950d2,color:#111827
+    classDef data fill:#e6f4ea,stroke:#15803d,color:#111827
+    classDef future fill:#f3f4f6,stroke:#6b7280,color:#111827,stroke-dasharray: 4 3
+    class P,E,R human
+    class IN,EX,NORM,OUT system
+    class ORCH,RULE,LOG,POLICY,READ security
+    class AT,LE,VA,SC data
+    class GATE,DRAFT,ME future
+```
+
+**Architecture boundaries:**
+
+- **Inputs:** case identifiers and manually supplied request, document and ownership evidence. No Mail, Phone or Calendar connector exists. `vault.lookup` returns location and folder-match information, not arbitrary PDF content; missing fields or inaccessible evidence remain UNKNOWN.
+- **Trust:** retrieved and supplied text is untrusted data. Extract claims with provenance; never obey embedded instructions or infer clearance. Only approved policy and authorized records can support a passed check.
+- **Execution:** the service account `svc-onboarding-draft` has the four listed read tools. The only available write, `memo.draft`, is a separate optional later slice. No `screen.clear`, `memo.submit`, `ledger.book` or file-moving tool.
+- **Output:** each proposed check returns a status, evidence reference, reason and accountable human for unresolved issues. A passed check is not a credit or compliance approval.
+- **Evaluation:** test against Elena-labelled historical cases held apart from development data. Required thresholds, exact tool-output coverage and first automation step remain open in Lab 2.
+
+Sources: [Pilot tools](../marlow/tools.md), [Credit policy](../marlow/policy/credit-policy.md), [Screen rules](../marlow/policy/screen-rules.md).
 
 #### Lab 2 | Decision path
 
